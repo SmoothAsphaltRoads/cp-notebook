@@ -1,0 +1,12 @@
+# VS Code and editor metadata
+.vscode/
+*.code-workspace
+
+# Competitive programming extension data
+.cph/
+.cph-ng/
+*.prob
+*.bin
+
+# Local test data
+.tests/
