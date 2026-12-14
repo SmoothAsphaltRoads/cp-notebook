@@ -42,36 +42,66 @@ ll binpow(ll a, ll b, ll mod = MOD) {
 }
 
 void solve() {
-  ll n;
-  cin >> n;
-  vector<array<ll, 3>> c;
-  for (int i = 0; i < n; i++) {
-    cin >> c[i][0] >> c[i][1];
-    c[i][2] = i;
-  }
-  sort(all(c));
-  set<pair<ll, ll>> q;
-  vll ans(n);
-  ll tr = 0;
-  for (auto [arr, dep, id] : c) {
-    ll room = 0;
-    if (!q.empty()) {
-      auto [fa, id] = *q.begin();
-      if (fa < arr) {
-        room = id;
-        q.erase(q.begin());
-      }
-      if (room == 0) {
-        tr++;
-      }
-      ans[id] = room;
-      q.insert(dep, room);
+  ll n, m; cin >> n >> m; 
+  vector <string> v(n);
+  for (string &s : v) cin>> s;
+  queue <pll> q; pll s;   vector <vll> d(n, vll(m,LINF));  
+  for (int i=0; i<n; i++){
+    for (int j = 0; j < m; j++){
+      if (v[i][j]=='M')  {q.push({i,j});d[i][j]=0;}
+      if (v[i][j]=='A') s= make_pair(i,j);
     }
   }
-  cout << tr << endl;
-  for (ll a : ans) {
-    cout << a << ' ';
+
+  int dx[] = {1, -1, 0, 0};
+  int dy[] = {0, 0, 1, -1};
+  string dir = "DURL";
+  while (!q.empty()){
+    auto [x,y] = q.front();
+    q.pop();
+    for (int i=0; i<4; i++){
+      ll nx = x+dx[i];
+      ll ny = y+dy[i];
+      if (nx<0 || nx>= n || ny<0 || ny >=m || d[nx][ny]!=LINF|| v[nx][ny]=='#'){
+        continue;
+      }
+      d[nx][ny]=d[x][y]+1;
+      q.push({nx, ny});
+    }
   }
+  q.push(s);
+  vector <vll> dis(n, vll(m,LINF));
+  vector <vector<char>> di(n, vector<char>(m));
+  dis[s.first][s.second]= 0;
+  while (!q.empty()){
+    auto [x,y] = q.front();
+    q.pop();
+    if (x == n-1 || y == m-1 || x == 0 || y == 0){
+      string p;
+      while (x!=s.first || y != s.second){
+        char c =di[x][y];
+        p+= c;
+        if (c=='D') x--;
+        if (c=='U') x++;
+        if (c=='R') y--;
+        if (c=='L') y++;      
+      }
+      reverse(all(p));
+      cout << "YES\n" << p.length() << "\n" << p;
+      return;
+    }
+    for (int i=0; i<4; i++){
+      ll nx = x+dx[i];
+      ll ny = y+dy[i];
+      if (nx<0 || nx>= n || ny<0 || ny >=m || dis[nx][ny]!=LINF || dis[x][y]+1>=d[nx][ny] || v[nx][ny]=='#'){
+        continue; 
+      }
+      dis[nx][ny]=dis[x][y]+1;
+      di[nx][ny]=dir[i];
+      q.push({nx,ny});
+    }
+  }
+  cout <<"NO"; return;
 }
 
 int main() {
