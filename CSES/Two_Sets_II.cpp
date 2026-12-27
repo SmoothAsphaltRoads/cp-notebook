@@ -40,51 +40,28 @@ ll binpow(ll a, ll b, ll mod = MOD) {
 
   return res;
 }
-ll n;
-const int MAXN = 2 * 100000 + 5;
-vll seg(4 * MAXN), a(MAXN);
-void build(ll l = 1, ll r = n, ll node = 1) {
-  if (l == r) {
-    seg[node] = a[l];
-    return;
-  }
-  int mid = (l + r) / 2;
-  build(l, mid, 2 * node);
-  build(mid + 1, r, 2 * node + 1);
-  seg[node] = max(seg[2 * node], seg[2 * node + 1]);
-}
-void update(ll val, ll l = 1, ll r = n, ll node = 1) {
-  if (l == r) {
-    seg[node] -= val;
-    cout << l << " ";
-    return;
-  }
-  ll mid = (l + r) / 2;
-  if (val <= seg[2 * node]) {
-    update(val, l, mid, 2 * node);
-  } else {
-    update(val, mid + 1, r, node * 2 + 1);
-  }
-  seg[node] = max(seg[2 * node], seg[2 * node + 1]);
-}
-// we build a max segtree, and while updating, we check
-// if first half can take (as it is earlier);
 
 void solve() {
-  ll q;
-  cin >> n >> q;
+  int n;
+  cin >> n;
+  ll sum = (n * (n + 1)) / 2;
 
-  for (int i = 1; i <= n; i++)
-    cin >> a[i];
-  build();
-  while (q--) {
-    ll x;
-    cin >> x;
-    if (x > seg[1])
-      cout << '0' << " ";
-    else
-      update(x);
-  }
+  if (sum % 2 == 0) {
+    sum /= 2;
+    vll dp(sum + 1);
+    dp[0] = 1;
+    for (int i = 1; i < n; i++) {
+      for (int j = sum - i; j >= 0; j--) {
+        if (dp[j]) {
+          dp[j + i] += dp[j];
+          dp[j + i] %= MOD;
+        }
+      }
+    }
+
+    cout << (dp[sum]);
+  } else
+    cout << "0";
 }
 
 int main() {

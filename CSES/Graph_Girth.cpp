@@ -42,24 +42,37 @@ ll binpow(ll a, ll b, ll mod = MOD) {
 }
 
 void solve() {
-  ll t;
-  cin >> t;
-  ll n = (t * (t + 1)) / 2;
-
-  if (n % 2 != 0) {
-    cout << "0";
-    return;
+  ll n, m;
+  cin >> n >> m;
+  vector<vll> adj(n + 1);
+  for (int i = 0; i < m; i++) {
+    ll a, b;
+    cin >> a >> b;
+    adj[a].pb(b);
+    adj[b].pb(a);
   }
-  ll targ = n / 2;
-  vll dp(targ + 1, 0);
-  dp[0] = 1;
-  for (int i = 1; i < t; i++) {
-    for (int j = targ; j >= i; j--) {
-      dp[j] += dp[j - i];
-      dp[j] %= MOD;
+  ll ans = LLONG_MAX;
+  for (int i = 1; i <= n; i++) {
+    vll dist(n + 1, -1);
+    vll par(n + 1, -1);
+    queue<ll> q;
+    q.push(i);
+    dist[i] = 0;
+    while (not q.empty()) {
+      ll u = q.front();
+      q.pop();
+      for (ll v : adj[u]) {
+        if (dist[v] == -1) {
+          dist[v] = dist[u] + 1;
+          par[v] = u;
+          q.push(v);
+        } else if (par[u] != v) {
+          ans = min(ans, dist[u] + dist[v] + 1);
+        }
+      }
     }
   }
-  cout << dp[targ];
+  cout << (ans == LLONG_MAX ? -1 : ans);
 }
 
 int main() {
